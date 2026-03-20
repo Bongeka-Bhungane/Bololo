@@ -1,22 +1,49 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { View, Text, StyleSheet, SafeAreaView } from "react-native";
 import { router } from "expo-router";
 import EmergencyButton from "../src/components/EmergencyButton";
 import colors from "../src/theme/colors";
+import { Ionicons } from "@expo/vector-icons";
 
 export default function HomeScreen() {
+  const [currentTime, setCurrentTime] = useState("");
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const now = new Date();
+
+      const formattedTime = now.toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+
+      const formattedDate = now.toLocaleDateString();
+
+      setCurrentTime(`${formattedDate} • ${formattedTime}`);
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, []);
+
   const handleEmergency = () => {
     router.push("/alert-status");
   };
 
   return (
     <SafeAreaView style={styles.container}>
-      {/* Header */}
-      <View style={styles.header}>
-        <Text style={styles.logo}>SECURITY ALERT</Text>
-        <Text style={styles.subtitle}>
-          Fast emergency response when you need it
-        </Text>
+      {/* Top Row */}
+      <View style={styles.topRow}>
+        <View>
+          <Text style={styles.logo}>SECURITY ALERT</Text>
+          <Text style={styles.time}>{currentTime}</Text>
+        </View>
+
+        <Ionicons
+          name="person-circle-outline"
+          size={38}
+          color="white"
+          onPress={() => router.push("/profile")}
+        />
       </View>
 
       {/* Main Card */}
@@ -50,33 +77,33 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.primary,
     paddingHorizontal: 20,
+    paddingVertical: 20,
     justifyContent: "space-between",
   },
 
-  header: {
-    marginTop: 30,
+  topRow: {
+    marginTop: 20,
+    flexDirection: "row",
+    justifyContent: "space-between",
     alignItems: "center",
   },
 
   logo: {
-    fontSize: 30,
+    fontSize: 26,
     fontWeight: "bold",
     color: colors.white,
-    letterSpacing: 1,
   },
 
-  subtitle: {
-    fontSize: 15,
+  time: {
+    fontSize: 13,
     color: "#d9d9d9",
-    marginTop: 8,
-    textAlign: "center",
+    marginTop: 5,
   },
 
   mainCard: {
     backgroundColor: colors.white,
     borderRadius: 30,
     padding: 30,
-    marginVertical: 20,
     elevation: 8,
     shadowOpacity: 0.12,
     shadowRadius: 12,
