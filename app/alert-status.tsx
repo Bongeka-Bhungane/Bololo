@@ -1,8 +1,9 @@
 import React from "react";
-import { View, Text, StyleSheet } from "react-native";
+import { View, Text, StyleSheet} from "react-native";
 import colors from "../src/theme/colors";
 
 export default function AlertStatus() {
+
     return (
         <View style={styles.container}>
             <Text style={styles.text}>Security team notified</Text>
