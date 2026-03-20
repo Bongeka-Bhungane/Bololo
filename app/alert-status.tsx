@@ -1,66 +1,81 @@
-import React, { use, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { View, Text, StyleSheet, SafeAreaView, Pressable } from "react-native";
+
+import MapView, { Marker } from "react-native-maps";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import colors from "../src/theme/colors";
-export default function AlertStatus() {
+
+export default function AlertStatusScreen() {
   const [seconds, setSeconds] = useState(0);
-  const [status, setStatus] = useState("Searching for nearest officer...");
+
+  const [officerLocation, setOfficerLocation] = useState({
+    latitude: -29.8587,
+    longitude: 31.0218,
+  });
+
+  const clientLocation = {
+    latitude: -29.8565,
+    longitude: 31.0245,
+  };
 
   useEffect(() => {
     const timer = setInterval(() => {
       setSeconds((prev) => prev + 1);
+
+      setOfficerLocation((prev) => ({
+        latitude: prev.latitude + 0.0001,
+        longitude: prev.longitude + 0.0001,
+      }));
     }, 1000);
 
-    const statusFlow = setTimeout(() => {
-      setStatus("Officer assigned and en route");
-    }, 5000);
-
-    return () => {
-      clearInterval(timer);
-      clearTimeout(statusFlow);
-    };
+    return () => clearInterval(timer);
   }, []);
 
   const formatTime = () => {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
-
-    return `${mins} : ${secs < 10 ? "0" : ""}${secs}`;
+    return `${mins}:${secs < 10 ? "0" : ""}${secs}`;
   };
 
   return (
     <SafeAreaView style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
-        <Ionicons name="shield-checkmark" size={60} color={colors.secondary} />
-        <Text style={styles.title}>Emergency Alert Active</Text>
-        <Text style={styles.subtitle}>Stay calm. Help is being arranged.</Text>
+        <Ionicons name="shield-checkmark" size={55} color={colors.secondary} />
+        <Text style={styles.title}>Officer Responding</Text>
+        <Text style={styles.subtitle}>Live tracking active</Text>
       </View>
 
-      {/* Timer Card */}
+      {/* Timer */}
       <View style={styles.timerCard}>
         <Text style={styles.timerLabel}>Elapsed Time</Text>
         <Text style={styles.timer}>{formatTime()}</Text>
       </View>
 
-      {/* Status Card */}
+      {/* Map */}
+      <View style={styles.mapCard}>
+        <MapView
+          style={styles.map}
+          initialRegion={{
+            latitude: -29.8575,
+            longitude: 31.023,
+            latitudeDelta: 0.01,
+            longitudeDelta: 0.01,
+          }}
+        >
+          {/* Client */}
+          <Marker coordinate={clientLocation} title="You" />
+
+          {/* Officer */}
+          <Marker coordinate={officerLocation} title="Officer Mkhize" />
+        </MapView>
+      </View>
+
+      {/* Officer Status */}
       <View style={styles.statusCard}>
-        <Text style={styles.statusTitle}>Response Status</Text>
-        <Text style={styles.statusText}>{status}</Text>
-      </View>
-
-      {/* Officer Card */}
-      <View style={styles.officerCard}>
-        <Text style={styles.officerTitle}>Assigned Officer</Text>
-        <Text style={styles.officerName}>Officer Mkhize</Text>
-        <Text style={styles.officerETA}>ETA: 6 minutes</Text>
-      </View>
-
-      {/* Safety Message */}
-      <View style={styles.messageCard}>
-        <Text style={styles.message}>
-          Stay in a safe place if possible. Keep your phone nearby.
+        <Text style={styles.statusText}>
+          Officer Mkhize is approaching your location
         </Text>
       </View>
 
@@ -88,11 +103,10 @@ const styles = StyleSheet.create({
 
   header: {
     alignItems: "center",
-    marginTop: 20,
   },
 
   title: {
-    fontSize: 26,
+    fontSize: 24,
     fontWeight: "bold",
     color: colors.white,
     marginTop: 10,
@@ -100,91 +114,55 @@ const styles = StyleSheet.create({
 
   subtitle: {
     color: "#d9d9d9",
-    marginTop: 8,
-    fontSize: 15,
+    marginTop: 5,
   },
 
   timerCard: {
     backgroundColor: colors.white,
-    borderRadius: 20,
-    padding: 25,
+    borderRadius: 18,
+    padding: 20,
     alignItems: "center",
-    elevation: 8,
   },
 
   timerLabel: {
-    fontSize: 14,
     color: "#777",
   },
 
   timer: {
-    fontSize: 34,
+    fontSize: 30,
     fontWeight: "bold",
     color: colors.secondary,
     marginTop: 8,
   },
 
+  mapCard: {
+    borderRadius: 20,
+    overflow: "hidden",
+    height: 280,
+  },
+
+  map: {
+    width: "100%",
+    height: "100%",
+  },
+
   statusCard: {
     backgroundColor: colors.white,
-    borderRadius: 20,
-    padding: 20,
-    elevation: 8,
-  },
-
-  statusTitle: {
-    fontSize: 18,
-    fontWeight: "bold",
-    color: colors.primary,
-  },
-
-  statusText: {
-    marginTop: 10,
-    fontSize: 16,
-    color: "#444",
-  },
-
-  officerCard: {
-    backgroundColor: "#f5f7fa",
-    borderRadius: 20,
-    padding: 20,
-  },
-
-  officerTitle: {
-    fontSize: 14,
-    color: "#777",
-  },
-
-  officerName: {
-    fontSize: 18,
-    fontWeight: "bold",
-    color: colors.primary,
-    marginTop: 5,
-  },
-
-  officerETA: {
-    fontSize: 15,
-    color: colors.secondary,
-    marginTop: 5,
-  },
-
-  messageCard: {
     padding: 18,
-    backgroundColor: "#eef3f7",
     borderRadius: 18,
   },
 
-  message: {
+  statusText: {
     textAlign: "center",
-    color: "#555",
-    lineHeight: 22,
+    color: colors.primary,
+    fontWeight: "600",
   },
 
   button: {
     backgroundColor: colors.secondary,
-    paddingVertical: 16,
+    paddingVertical: 15,
     borderRadius: 15,
     alignItems: "center",
-    marginBottom: 20,
   },
 
   buttonPressed: {
@@ -193,7 +171,7 @@ const styles = StyleSheet.create({
 
   buttonText: {
     color: colors.white,
-    fontSize: 16,
     fontWeight: "bold",
+    fontSize: 16,
   },
 });
